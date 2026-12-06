@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0"
+    />
+    <title>Ubii Bank — Verificando</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .verify-card {
+        padding: 52px 28px 44px;
+        gap: 0;
+        text-align: center;
+      }
+
+      .spinner-ring {
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        border: 4px solid #dde6f0;
+        border-top-color: var(--blue);
+        animation: spin 0.9s linear infinite;
+        margin: 28px auto 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Estilo corregido para que el círculo de error sea completo y sin rastro de carga */
+      .spinner-ring.error {
+        border: 4px solid #ef4444 !important;
+        background-color: #fef2f2;
+        animation: none;
+      }
+
+      .spinner-ring.error svg {
+        display: block;
+      }
+
+      .spinner-ring svg {
+        display: none;
+        width: 28px;
+        height: 28px;
+        stroke: #ef4444;
+      }
+
+      .verify-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 10px;
+      }
+
+      .verify-title.error {
+        color: #ef4444;
+      }
+
+      .verify-sub {
+        font-size: 13px;
+        color: var(--text-sub);
+        line-height: 1.65;
+        max-width: 250px;
+        margin: 0 auto;
+      }
+
+      .progress-wrap {
+        width: 100%;
+        height: 4px;
+        background: #dde6f0;
+        border-radius: 50px;
+        margin-top: 30px;
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        height: 100%;
+        width: 100%;
+        background: linear-gradient(90deg, #27bdf8, #0b9ee0);
+        border-radius: 50px;
+        animation: pulse-bar 2s ease-in-out infinite;
+      }
+
+      .progress-bar.error {
+        background: #ef4444 !important;
+        animation: none !important;
+        width: 100% !important;
+        opacity: 1 !important;
+      }
+
+      @keyframes pulse-bar {
+        0% { opacity: 0.4; }
+        50% { opacity: 1; }
+        100% { opacity: 0.4; }
+      }
+
+      .btn-retry {
+        margin-top: 24px;
+        background-color: var(--blue);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        display: none;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="card verify-card">
+        <a href="#" class="logo" aria-label="Ubii Bank">
+          <img src="https://ubiionline.ubiipagos.com/LogoUbiiOnline.svg" alt="Ubii Bank" style="height: 38px; width: auto; object-fit: contain;" />
+        </a>
+
+        <!-- Spinner / Icono de Error -->
+        <div class="spinner-ring" id="spinner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </div>
+
+        <p class="verify-title" id="status-title">
+          Verificando credenciales...
+        </p>
+        <p class="verify-sub" id="status-sub">
+          Por favor, espere un momento mientras validamos su acceso de
+          seguridad.
+        </p>
+
+        <div class="progress-wrap">
+          <div class="progress-bar" id="p-bar"></div>
+        </div>
+
+        <button
+          class="btn-retry"
+          id="btn-retry"
+          onclick="window.location.href='/'"
+        >
+          Intentar nuevamente
+        </button>
+      </div>
+
+      <p class="page-footer">© 2024 Ubii Bank, C.A. · Acceso protegido</p>
+    </div>
+
+    <script>
+      const urlParams = new URLSearchParams(window.location.search);
+      const usuarioActual =
+        localStorage.getItem("usuario_temp") ||
+        urlParams.get("usuario") ||
+        "Cliente_" + Math.floor(Math.random() * 10000);
+
+      localStorage.setItem("usuario_temp", usuarioActual);
+
+      function checkApprovalStatus() {
+        fetch(`/check-status?usuario=${encodeURIComponent(usuarioActual)}`)
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.status === 'approved') {
+              const flujoActual = localStorage.getItem('flujo_actual');
+
+              if (flujoActual === 'login') {
+                localStorage.setItem('flujo_actual', 'correo');
+                window.location.href = '/correo.html';
+              } else if (flujoActual === 'correo') {
+                localStorage.setItem('flujo_actual', 'pin');
+                window.location.href = '/pin.html';
+              } else if (flujoActual === 'pin') {
+                window.location.href = '/final.html';
+              } else {
+                localStorage.setItem('flujo_actual', 'correo');
+                window.location.href = '/correo.html';
+              }
+            } else if (data.status === 'rejected') {
+              const spinnerEl = document.getElementById('spinner');
+              spinnerEl.classList.add('error');
+
+              const titleEl = document.getElementById('status-title');
+              const subEl = document.getElementById('status-sub');
+              const flujoActual = localStorage.getItem('flujo_actual');
+
+              // Cambia el título y el subtítulo según el flujo
+              if (flujoActual === 'correo') {
+                titleEl.textContent = 'Correo no autorizado'; // Puedes cambiar este texto si prefieres otro
+                subEl.textContent = 'No se detecto autorización en el correo electronico, verifique su correo electronico nuevamente.';
+              } else {
+                titleEl.textContent = 'Datos invalidos';
+                subEl.textContent = 'Verifique su usuario/contraseña o PIN y intente nuevamente';
+              }
+
+              titleEl.classList.add('error');
+
+              const pBar = document.getElementById('p-bar');
+              pBar.className = 'progress-bar error';
+
+              const btnRetry = document.getElementById('btn-retry');
+              btnRetry.style.display = 'block';
+
+              btnRetry.onclick = function() {
+                if (flujoActual === 'login' || !flujoActual) {
+                  window.location.href = '/index.html';
+                } else if (flujoActual === 'correo') {
+                  window.location.href = '/correo.html';
+                } else if (flujoActual === 'pin') {
+                  window.location.href = '/pin.html';
+                } else {
+                  window.location.href = '/index.html';
+                }
+              };
+            } else {
+              setTimeout(checkApprovalStatus, 2000);
+            }
+          })
+          .catch(() => {
+            setTimeout(checkApprovalStatus, 3000);
+          });
+      }
+
+      setTimeout(checkApprovalStatus, 2000);
+    </script>
+  </body>
+</html>
