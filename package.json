@@ -1,0 +1,20 @@
+{
+  "name": "ubii-bank-server",
+  "version": "1.0.0",
+  "description": "Servidor HTTP en Node.js con integración a Telegram Bot API y servicio de archivos estáticos.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "node",
+    "http",
+    "telegram",
+    "webhook"
+  ],
+  "license": "ISC"
+}
