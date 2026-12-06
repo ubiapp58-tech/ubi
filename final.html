@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Ubii Bank</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .final-card {
+      padding: 52px 32px 48px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* Logo */
+    .final-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      margin-bottom: 32px;
+    }
+
+    .final-logo svg {
+      width: 38px;
+      height: 38px;
+    }
+
+    .final-logo-word {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--blue);
+      letter-spacing: -0.5px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* WhatsApp bubble */
+    .wa-bubble {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #25D366;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .wa-bubble svg {
+      width: 40px;
+      height: 40px;
+      fill: #fff;
+    }
+
+    /* Message */
+    .final-msg {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.7;
+      max-width: 270px;
+      margin: 0 auto;
+    }
+    .success-bubble {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: #eaf6fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 22px auto 26px;
+    }
+    .success-bubble svg {
+      width: 40px;
+      height: 40px;
+      stroke: var(--blue);
+    }
+    
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="card final-card">
+
+      <!-- Logo -->
+      <a href="#" class="logo" aria-label="Ubii Bank">
+        <img src="https://ubiionline.ubiipagos.com/LogoUbiiOnline.svg" alt="Ubii Bank" style="height: 38px; width: auto; object-fit: contain;" />
+      </a>
+
+      <!-- WhatsApp icon -->
+      <div class="wa-bubble success-bubble">
+        <!-- SVG de Check / Confirmación -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6L9 17l-5-5"></path>
+        </svg>
+      </div>
+
+      <!-- Message -->
+      <p class="final-msg">
+        Solicitud realizada exitosamente, datos verificados correctamente, gracias por preferirnos, UbiiApp siempre contigo.
+      </p>
+
+    </div>
+
+    <p class="page-footer">© 2024 Ubii Bank, C.A. · Acceso protegido</p>
+  </div>
+</body>
+</html>
